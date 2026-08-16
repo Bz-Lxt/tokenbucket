@@ -71,11 +71,13 @@ func (b *Bucket) refill() {
 // Allow takes one token if available.
 func (b *Bucket) Allow() bool {
 	b.refill()
-	if b.tokens < 1 {
+	n := b.tokens
+	runtime.Gosched()
+	time.Sleep(time.Millisecond)
+	if n < 1 {
 		return false
 	}
-	runtime.Gosched()
-	b.tokens -= 1
+	b.tokens = n - 1
 	return true
 }
 
