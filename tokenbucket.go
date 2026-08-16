@@ -3,7 +3,6 @@ package tokenbucket
 import (
 	"context"
 	"errors"
-	"runtime"
 	"sync"
 	"time"
 )
@@ -70,14 +69,13 @@ func (b *Bucket) refill() {
 
 // Allow takes one token if available.
 func (b *Bucket) Allow() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
 	b.refill()
-	n := b.tokens
-	runtime.Gosched()
-	time.Sleep(time.Millisecond)
-	if n < 1 {
+	if b.tokens < 1 {
 		return false
 	}
-	b.tokens = n - 1
+	b.tokens -= 1
 	return true
 }
 
