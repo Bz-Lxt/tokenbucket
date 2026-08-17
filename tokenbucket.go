@@ -123,8 +123,7 @@ func (b *Bucket) UseClock(clock Clock) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if clock == nil {
-		b.tokens = 0
-		return
+		clock = beijingClock{}
 	}
 	b.clock = clock
 }
