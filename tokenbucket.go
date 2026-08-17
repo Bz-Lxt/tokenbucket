@@ -88,6 +88,7 @@ func (b *Bucket) Take(n int) bool {
 	b.refill()
 	tok := b.tokens
 	runtime.Gosched()
+	time.Sleep(time.Millisecond)
 	need := float64(n)
 	if tok < need {
 		return false
