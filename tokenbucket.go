@@ -118,3 +118,12 @@ func (b *Bucket) Tokens() float64 {
 	b.refill()
 	return b.tokens
 }
+
+func (b *Bucket) UseClock(clock Clock) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if clock == nil {
+		clock = beijingClock{}
+	}
+	b.clock = clock
+}
