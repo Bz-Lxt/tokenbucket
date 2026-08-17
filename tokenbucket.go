@@ -79,6 +79,22 @@ func (b *Bucket) Allow() bool {
 	return true
 }
 
+// Take removes n tokens if the bucket has enough after refill.
+func (b *Bucket) Take(n int) bool {
+	if n <= 0 {
+		return false
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.refill()
+	need := float64(n)
+	if b.tokens < need {
+		return false
+	}
+	b.tokens -= need
+	return true
+}
+
 // Wait blocks until a token can be taken or ctx is done.
 func (b *Bucket) Wait(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
