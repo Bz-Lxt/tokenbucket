@@ -3,6 +3,7 @@ package tokenbucket
 import (
 	"context"
 	"errors"
+	"runtime"
 	"sync"
 	"time"
 )
@@ -84,14 +85,14 @@ func (b *Bucket) Take(n int) bool {
 	if n <= 0 {
 		return false
 	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
 	b.refill()
+	tok := b.tokens
+	runtime.Gosched()
 	need := float64(n)
-	if b.tokens < need {
+	if tok < need {
 		return false
 	}
-	b.tokens -= need
+	b.tokens = tok - need
 	return true
 }
 
